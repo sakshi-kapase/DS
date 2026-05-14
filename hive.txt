@@ -1,0 +1,131 @@
+[cloudera@quickstart ~]$ hive
+
+Logging initialized using configuration in file:/etc/hive/conf.dist/hive-log4j.properties
+WARNING: Hive CLI is deprecated and migration to Beeline is recommended.
+hive> use flightdb;
+OK
+Time taken: 0.789 seconds
+hive> create external table Flights(
+    > year INT,
+    >    month INT,
+    >    day INT,
+    >    day_of_week INT,
+    >    dep_time INT,
+    >    crs_dep_time INT,
+    >    arr_time INT,
+    >    crs_arr_time INT,
+    >    unique_carrier STRING,
+    >    flight_num INT,
+    >    tail_num STRING,
+    >    actual_elapsed_time INT,
+    >    crs_elapsed_time INT,
+    >    air_time INT,
+    >    arr_delay INT,
+    >    dep_delay INT,
+    >    origin STRING,
+    >    dest STRING,
+    >    distance INT,
+    >    taxi_in INT,
+    > taxi_out INT,
+    >    cancelled INT,
+    >    cancellation_code STRING,
+    >    diverted INT,
+    >    carrier_delay STRING,
+    >    weather_delay STRING,
+    >    nas_delay STRING,
+    >    security_delay STRING,
+    >    late_aircraft_delay STRING)
+    > ROW FORMAT DELIMITED
+    > FIELDS TERMINATED BY ','
+    > STORED AS TEXTFILE
+    > LOCATION '/4026';
+OK
+Time taken: 3.104 seconds
+hive>
+
+2.
+hive> load data local inpath '/home/cloudera/Desktop/flight_info.csv' into table Flights;
+Loading data to table flightdb.flights
+Table flightdb.flights stats: [numFiles=1, totalSize=25371146]
+OK
+Time taken: 14.367 seconds
+hive>
+
+3.insert one more
+hive> insert into flights(year,month,day) values (1,10,3);
+
+
+hive> SELECT * FROM Flights WHERE year = 1;
+OK
+1	10	3	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULLNULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+Time taken: 0.486 seconds, Fetched: 1 row(s)
+
+4.add column
+hive> Alter table Flights add columns(Gate_no String);
+OK
+
+
+hive> desc Flights;
+OK
+year                	int                 	                    
+month               	int                 	                    
+day                 	int                 	                    
+day_of_week         	int                 	                    
+dep_time            	int                 	                    
+crs_dep_time        	int                 	                    
+arr_time            	int                 	                    
+crs_arr_time        	int                 	                    
+unique_carrier      	string              	                    
+flight_num          	int                 	                    
+tail_num            	string              	                    
+actual_elapsed_time 	int                 	                    
+crs_elapsed_time    	int                 	                    
+air_time            	int                 	                    
+arr_delay        
+
+
+5.join
+
+hive> select f.year
+    > ,
+    > f.day,
+    > f.flight_num,
+    > p.name
+    > from Flights f
+    > JOIN passenger p
+    > ON f.flight_num=p.flight_num;
+
+
+
+
+
+
+
+hive> create index flight_index
+    > on table Flights(flight_num)
+    > AS 'COMPACT'
+    > WITH DEFERRED REBUILD;
+
+
+hive> ALTER INDEX flight_index
+    > on Flights
+    > REBUILD;
+
+
+hive> show index on Flights;
+
+Why Index is Used?
+•	Improves searching speed 
+•	Faster query execution
+
+
+
+
+
+hive> SELECT
+    > day,
+    > AVG(dep_delay) AS avg_dept_delay
+    > FROM flights
+    > GROUP BY day;
+
+
